@@ -1,0 +1,18 @@
+databases:
+  - name: urlclov-db
+    plan: free
+    databaseName: urlclov
+    user: urlclov
+
+services:
+  - type: web
+    name: urlclov
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: urlclov-db
+          property: connectionString
