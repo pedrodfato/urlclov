@@ -2,6 +2,7 @@ import os
 from sqlalchemy import create_engine, Column, String, Integer, DateTime
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import NullPool
 from datetime import datetime, timezone
 
 
@@ -19,10 +20,18 @@ elif SQLALCHEMY_DATABASE_URL.startswith("postgresql://"):
 
 
 connect_args = {}
+engine_kwargs = {}
 if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
+else:
+    # Em serverless (Vercel) cada invocação é efêmera: não faz sentido manter
+    # um pool de conexões vivo. NullPool abre/fecha por request e o pool_pre_ping
+    # evita usar conexões que o pooler do Neon já derrubou.
+    engine_kwargs = {"poolclass": NullPool, "pool_pre_ping": True}
 
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args=connect_args)
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL, connect_args=connect_args, **engine_kwargs
+)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
