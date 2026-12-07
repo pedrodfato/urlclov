@@ -5,6 +5,11 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import NullPool
 from datetime import datetime, timezone
 
+from dotenv import load_dotenv
+
+# Carrega o .env local (em produção a Vercel injeta as variáveis direto).
+load_dotenv()
+
 
 SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./urls.db")
 
